@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root-app           # 父应用的名字
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rajnuz/argocd-test.git  # 你的 Git 仓库
+    targetRevision: main     # 监听的分支
+    path: apps               # 监听的目录 (里面放着 busybox.yaml)
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd        # Application CRD 必须部署在 argocd 命名空间
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

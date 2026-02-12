@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: busybox-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://code.siemens.com/api/v4/projects/530598/packages/helm/stable # 你的私有 Helm 仓库地址
+    chart: busybox # 例如: my-backend-service
+    targetRevision: 0.1.0 # 例如: 1.0.0
+    helm:
+      # 在 Direct Helm Chart 模式下，values 必须写在这里，或者引用 ConfigMap
+      # 这就是这种模式在复杂配置下的弊端，但在测试场景下很方便
+      releaseName: my-busybox
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app # 你想部署到的命名空间
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
